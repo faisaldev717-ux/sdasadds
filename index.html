@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سنع | القائمة الرئيسية</title>
+    <meta name="theme-color" content="#0B3B24">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ألوان الهوية السعودية */
+        :root {
+            --green: #006C35;
+            --dark-green: #0B3B24;
+            --gold: #D4AF37;
+            --sadu-red: #8B261D;
+            --sand: #F7F3EA;
+            --white: #FFFFFF;
+            --text: #1A2B22;
+            --muted: #6E7A73;
+            --border: #E6DEC8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+
+        body {
+            background: #EAE3D2;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            color: var(--text);
+        }
+
+        .phone {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            min-height: 680px;
+            background: var(--sand);
+            border-radius: 34px;
+            box-shadow: 0 18px 40px rgba(11, 59, 36, 0.16), 0 0 0 8px #1E2421;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 0; background: var(--sand); }
+            .phone { max-width: 100%; min-height: 100vh; border-radius: 0; box-shadow: none; }
+        }
+
+        /* الرأس بالهوية السعودية */
+        header {
+            background: linear-gradient(135deg, var(--dark-green), var(--green));
+            color: var(--white);
+            padding: 26px 22px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--gold);
+        }
+
+        header p {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        /* شريط السدو النجدي */
+        .sadu-bar {
+            height: 10px;
+            background-color: var(--sadu-red);
+            background-image: url("data:image/svg+xml,%3Csvg width='24' height='10' viewBox='0 0 24 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='0,10 6,0 12,10' fill='%23D4AF37'/%3E%3Cpolygon points='12,10 18,0 24,10' fill='%230B3B24'/%3E%3Ccircle cx='12' cy='5' r='1.5' fill='%23FAF8F5'/%3E%3C/svg%3E");
+            background-repeat: repeat-x;
+        }
+
+        main {
+            padding: 22px 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .screen { display: none; flex-direction: column; gap: 14px; }
+        .screen.active { display: flex; }
+
+        /* رسالة الترحيب */
+        .welcome {
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-right: 5px solid var(--green);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .welcome h2 { font-size: 17px; color: var(--dark-green); margin-bottom: 4px; }
+        .welcome p { font-size: 13px; color: var(--muted); }
+
+        /* أزرار القائمة الرئيسية */
+        .menu-btn {
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 18px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: right;
+        }
+
+        .menu-btn:hover { border-color: var(--gold); transform: translateY(-2px); }
+
+        .menu-info { display: flex; align-items: center; gap: 14px; }
+        .menu-icon { font-size: 26px; }
+        .menu-info strong { display: block; font-size: 16px; color: var(--text); }
+        .menu-info span { font-size: 12px; color: var(--muted); }
+        .arrow { color: var(--green); font-size: 18px; font-weight: 800; }
+
+        /* زر الرجوع */
+        .back-btn {
+            align-self: flex-start;
+            background: var(--white);
+            border: 1px solid var(--border);
+            color: var(--dark-green);
+            padding: 7px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* حقول الإدخال والقوائم البسيطة */
+        .task-form { display: flex; flex-direction: column; gap: 8px; }
+        .task-form input[type="text"], .task-form input:not([type]), .task-form textarea, .add-box input {
+            flex: 1;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            background: var(--white);
+            font-size: 14px;
+            color: var(--text);
+            outline: none;
+            resize: vertical;
+        }
+        .task-form input:focus, .task-form textarea:focus, .add-box input:focus { border-color: var(--green); }
+        .save-btn {
+            width: 100%;
+            padding: 11px;
+            background: var(--green);
+            color: var(--gold);
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .note-card { align-items: flex-start; cursor: default; }
+        .note-title { font-size: 14px; font-weight: 800; color: var(--dark-green); }
+        .note-body { font-size: 13px; color: var(--text); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+
+        /* شريط أدوات وتنبيه الوقت */
+        .tasks-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .notif-btn {
+            background: #EFF6F1;
+            border: 1px solid #C6DFCE;
+            color: var(--dark-green);
+            padding: 7px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .alarm-box {
+            display: none;
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            left: 16px;
+            z-index: 20;
+            background: var(--dark-green);
+            color: var(--white);
+            border: 2px solid var(--gold);
+            border-radius: 18px;
+            padding: 14px 16px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+            flex-direction: column;
+            gap: 10px;
+        }
+        .alarm-box.show { display: flex; }
+        .alarm-head { font-size: 14px; font-weight: 800; color: var(--gold); }
+        .alarm-text { font-size: 15px; font-weight: 700; }
+        .alarm-actions { display: flex; gap: 8px; }
+        .alarm-actions button {
+            flex: 1;
+            padding: 8px;
+            border-radius: 10px;
+            border: none;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .alarm-done { background: var(--gold); color: var(--dark-green); }
+        .alarm-close { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+        .time-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 0 12px;
+        }
+        .time-wrap label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .time-wrap input[type="time"] {
+            border: none;
+            padding: 10px 0;
+            background: transparent;
+            flex: 1;
+            min-width: 0;
+        }
+        .add-box { display: flex; gap: 8px; }
+        .add-box button {
+            min-width: 46px;
+            padding: 0 16px;
+            background: var(--green);
+            color: var(--gold);
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .item {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .item-main { display: flex; flex-direction: column; gap: 4px; }
+        .task-time {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--green);
+            background: #EFF6F1;
+            padding: 2px 8px;
+            border-radius: 10px;
+            align-self: flex-start;
+        }
+        .item.done .item-title { text-decoration: line-through; color: var(--muted); }
+        .item.done .task-time { opacity: 0.6; }
+        .del { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+
+        /* بطاقة الأذكار */
+        .zekr-card {
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 22px 18px;
+            text-align: center;
+        }
+        .zekr-card p { font-size: 17px; line-height: 1.8; color: var(--dark-green); font-weight: 700; margin-bottom: 16px; }
+        .item.active-zekr { border-color: var(--green); background: #EFF6F1; }
+        .tasbeeh-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--green);
+            color: var(--gold);
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            padding: 12px;
+            font-size: 12px;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone">
+        <!-- تنبيه وقت المهمة -->
+        <div class="alarm-box" id="alarmBox" role="alert">
+            <div class="alarm-head">⏰ حان وقت المهمة!</div>
+            <div class="alarm-text" id="alarmText"></div>
+            <div class="alarm-actions">
+                <button class="alarm-done" onclick="completeAlarmTask()">✓ تم الإنجاز</button>
+                <button class="alarm-close" onclick="closeAlarm()">إغلاق</button>
+            </div>
+        </div>
+
+        <header>
+            <h1>🌴 سنع</h1>
+            <p>رفيقك اليومي بروح سعودية أصيلة</p>
+        </header>
+
+        <div class="sadu-bar"></div>
+
+        <main>
+            <!-- القائمة الرئيسية -->
+            <section class="screen active" id="home">
+                <div class="welcome">
+                    <h2>حيّاك الله وبيّاك ☕</h2>
+                    <p>اختر القسم الذي تحتاجه ليوم مرتب وعلى سنع.</p>
+                </div>
+
+                <button class="menu-btn" onclick="openScreen('tasks')">
+                    <div class="menu-info">
+                        <span class="menu-icon">✅</span>
+                        <div>
+                            <strong>مهامي اليومية</strong>
+                            <span id="tasksCount">٠ مهام</span>
+                        </div>
+                    </div>
+                    <span class="arrow">←</span>
+                </button>
+
+                <button class="menu-btn" onclick="openScreen('azkar')">
+                    <div class="menu-info">
+                        <span class="menu-icon">📿</span>
+                        <div>
+                            <strong>أذكار وتسبيح</strong>
+                            <span id="azkarCount">٣ أذكار</span>
+                        </div>
+                    </div>
+                    <span class="arrow">←</span>
+                </button>
+
+                <button class="menu-btn" onclick="openScreen('notes')">
+                    <div class="menu-info">
+                        <span class="menu-icon">📝</span>
+                        <div>
+                            <strong>مفكرة سريعة</strong>
+                            <span id="notesCount">٠ ملاحظات</span>
+                        </div>
+                    </div>
+                    <span class="arrow">←</span>
+                </button>
+            </section>
+
+            <!-- شاشة المهام -->
+            <section class="screen" id="tasks">
+                <div class="tasks-top">
+                    <button class="back-btn" onclick="openScreen('home')">→ القائمة الرئيسية</button>
+                    <button class="notif-btn" id="notifBtn" onclick="enableNotifications()">🔔 تفعيل التنبيهات</button>
+                </div>
+                <div class="task-form">
+                    <input type="text" id="taskInput" placeholder="أضف مهمة جديدة..." onkeypress="if(event.key==='Enter')addTask()">
+                    <div class="add-box">
+                        <div class="time-wrap">
+                            <label for="taskTime">الوقت:</label>
+                            <input type="time" id="taskTime" value="09:00">
+                        </div>
+                        <button onclick="addTask()">+ إضافة</button>
+                    </div>
+                </div>
+                <ul class="list" id="taskList"></ul>
+            </section>
+
+            <!-- شاشة الأذكار -->
+            <section class="screen" id="azkar">
+                <button class="back-btn" onclick="openScreen('home')">→ القائمة الرئيسية</button>
+                <div class="zekr-card">
+                    <p id="zekrText">سبحان الله وبحمده، سبحان الله العظيم</p>
+                    <button class="tasbeeh-btn" onclick="countTasbeeh()">سبّح (<span id="tasbeehNum">٠</span>)</button>
+                </div>
+                <button class="back-btn" style="align-self: center;" onclick="nextZekr()">الذكر التالي ↻</button>
+                <div class="add-box">
+                    <input id="zekrInput" placeholder="أضف ذكرك أو تسبيحك..." onkeypress="if(event.key==='Enter')addZekr()">
+                    <button onclick="addZekr()">+</button>
+                </div>
+                <ul class="list" id="azkarList"></ul>
+            </section>
+
+            <!-- شاشة الملاحظات -->
+            <section class="screen" id="notes">
+                <button class="back-btn" onclick="openScreen('home')">→ القائمة الرئيسية</button>
+                <div class="task-form">
+                    <input type="text" id="noteTitle" placeholder="عنوان الملاحظة (اختياري)...">
+                    <textarea id="noteInput" rows="3" placeholder="اكتب ملاحظتك أو يومياتك هنا..."></textarea>
+                    <button class="save-btn" onclick="addNote()">+ حفظ الملاحظة</button>
+                </div>
+                <ul class="list" id="noteList"></ul>
+            </section>
+        </main>
+
+        <footer>صنع بحب بهوية سعودية SA</footer>
+    </div>
+
+    <script>
+        const toAr = n => n.toString().replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+        const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+        function formatTime(t) {
+            if (!t) return '';
+            const [h, m] = t.split(':').map(Number);
+            const period = h >= 12 ? 'م' : 'ص';
+            const h12 = h % 12 || 12;
+            return `${toAr(h12)}:${toAr(m.toString().padStart(2, '0'))} ${period}`;
+        }
+
+        const defaultTasks = [
+            { id: 1, text: 'قهوة الصباح وتمر', time: '07:30', done: true },
+            { id: 2, text: 'مراجعة مهام العمل', time: '10:00', done: false },
+            { id: 3, text: 'زيارة الوالدة بعد العصر', time: '16:30', done: false }
+        ];
+        const defaultAzkar = [
+            { text: 'سبحان الله وبحمده، سبحان الله العظيم', count: 0 },
+            { text: 'أستغفر الله العظيم وأتوب إليه', count: 0 },
+            { text: 'لا إله إلا الله وحده لا شريك له', count: 0 }
+        ];
+        const defaultNotes = [
+            { title: 'أغراض البيت', text: 'شراء هيل وبن خولاني وتمر سكري', time: '09:00' }
+        ];
+        let tasks = (JSON.parse(localStorage.getItem('sana_tasks') || 'null') || defaultTasks)
+            .map((t, idx) => ({ id: t.id || (idx + 1), ...t }));
+        let notes = JSON.parse(localStorage.getItem('sana_notes') || 'null') || defaultNotes;
+        let azkar = JSON.parse(localStorage.getItem('sana_azkar') || 'null') || defaultAzkar;
+        let zekrIndex = 0;
+
+        function openScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function saveData() {
+            localStorage.setItem('sana_tasks', JSON.stringify(tasks));
+            localStorage.setItem('sana_notes', JSON.stringify(notes));
+            localStorage.setItem('sana_azkar', JSON.stringify(azkar));
+        }
+
+        function render() {
+            saveData();
+            const done = tasks.filter(t => t.done).length;
+            document.getElementById('tasksCount').textContent = `${toAr(done)} من ${toAr(tasks.length)} مكتملة`;
+            document.getElementById('azkarCount').textContent = `${toAr(azkar.length)} أذكار`;
+            document.getElementById('notesCount').textContent = `${toAr(notes.length)} ملاحظات`;
+
+            document.getElementById('taskList').innerHTML = tasks.map((t, i) => `
+                <li class="item ${t.done ? 'done' : ''}" onclick="toggleTask(${i})">
+                    <div class="item-main">
+                        <span class="item-title">${t.done ? '✅' : '⬜'} ${esc(t.text)}</span>
+                        ${t.time ? `<span class="task-time">🕒 ${formatTime(t.time)}</span>` : ''}
+                    </div>
+                    <button class="del" onclick="deleteTask(event, ${i})">×</button>
+                </li>
+            `).join('');
+
+            if (zekrIndex >= azkar.length) zekrIndex = 0;
+            const currentZekr = azkar[zekrIndex];
+            document.getElementById('zekrText').textContent = currentZekr ? currentZekr.text : 'أضف ذكرك الأول بالأسفل';
+            document.getElementById('tasbeehNum').textContent = toAr(currentZekr ? currentZekr.count : 0);
+
+            document.getElementById('azkarList').innerHTML = azkar.map((z, i) => `
+                <li class="item ${i === zekrIndex ? 'active-zekr' : ''}" onclick="zekrIndex=${i};render()">
+                    <span>📿 ${esc(z.text)} (${toAr(z.count)})</span>
+                    <button class="del" onclick="event.stopPropagation();azkar.splice(${i},1);render()">×</button>
+                </li>
+            `).join('');
+
+            document.getElementById('noteList').innerHTML = notes.map((n, i) => {
+                const item = typeof n === 'string' ? { title: '', text: n, time: '' } : n;
+                return `
+                <li class="item note-card">
+                    <div class="item-main">
+                        ${item.title ? `<span class="note-title">📌 ${esc(item.title)}</span>` : ''}
+                        <span class="note-body">${esc(item.text)}</span>
+                        ${item.time ? `<span class="task-time">🕒 ${formatTime(item.time)}</span>` : ''}
+                    </div>
+                    <button class="del" onclick="notes.splice(${i},1);render()">×</button>
+                </li>
+            `;
+            }).join('');
+        }
+
+        function syncTaskAlarm(t) {
+            if (!window.AndroidAlarm || !t || t.done || !t.time) return;
+            const [h, m] = t.time.split(':').map(Number);
+            window.AndroidAlarm.schedule(t.id, t.text, h, m, formatTime(t.time));
+        }
+
+        function cancelTaskAlarm(id) {
+            if (window.AndroidAlarm && id) {
+                window.AndroidAlarm.cancel(id);
+            }
+        }
+
+        function toggleTask(i) {
+            const t = tasks[i];
+            if (!t) return;
+            t.done = !t.done;
+            if (t.done) cancelTaskAlarm(t.id);
+            else syncTaskAlarm(t);
+            render();
+        }
+
+        function deleteTask(event, i) {
+            event.stopPropagation();
+            const t = tasks[i];
+            if (t) cancelTaskAlarm(t.id);
+            tasks.splice(i, 1);
+            render();
+        }
+
+        function addTask() {
+            const inputEl = document.getElementById('taskInput');
+            const timeEl = document.getElementById('taskTime');
+            const val = inputEl.value.trim();
+            const time = timeEl.value;
+            if (!val) { inputEl.focus(); return; }
+
+            const newTask = { id: Date.now() % 1000000000, text: val, time, done: false };
+            tasks.unshift(newTask);
+            syncTaskAlarm(newTask);
+            inputEl.value = '';
+            render();
+            checkReminders();
+        }
+
+        function addNote() {
+            const titleEl = document.getElementById('noteTitle');
+            const inputEl = document.getElementById('noteInput');
+            const title = titleEl.value.trim();
+            const text = inputEl.value.trim();
+            if (!text) { inputEl.focus(); return; }
+
+            const now = new Date();
+            const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            notes.unshift({ title, text, time });
+            titleEl.value = '';
+            inputEl.value = '';
+            render();
+        }
+
+        function addZekr() {
+            const inputEl = document.getElementById('zekrInput');
+            const val = inputEl.value.trim();
+            if (!val) return;
+            azkar.unshift({ text: val, count: 0 });
+            zekrIndex = 0;
+            inputEl.value = '';
+            render();
+        }
+
+        function countTasbeeh() {
+            if (!azkar.length) return;
+            azkar[zekrIndex].count++;
+            render();
+        }
+
+        function nextZekr() {
+            if (!azkar.length) return;
+            zekrIndex = (zekrIndex + 1) % azkar.length;
+            render();
+        }
+
+        let activeAlarmIndex = -1;
+
+        function playAlertSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                [660, 880].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.18);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.18 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.18);
+                    osc.stop(ctx.currentTime + idx * 0.18 + 0.35);
+                });
+            } catch {}
+        }
+
+        function updateNotifBtn() {
+            const btn = document.getElementById('notifBtn');
+            if (window.AndroidAlarm) {
+                btn.textContent = '🔔 تنبيهات أندرويد مفعّلة ✓';
+                btn.disabled = true;
+                return;
+            }
+            if (!('Notification' in window)) { btn.style.display = 'none'; return; }
+            if (Notification.permission === 'granted') btn.textContent = '🔔 التنبيهات مفعّلة ✓';
+            else if (Notification.permission === 'denied') btn.textContent = '🔕 التنبيهات مرفوضة';
+        }
+
+        async function enableNotifications() {
+            if (!('Notification' in window)) return;
+            await Notification.requestPermission();
+            updateNotifBtn();
+        }
+
+        function showAlarm(taskIndex) {
+            const t = tasks[taskIndex];
+            if (!t) return;
+            activeAlarmIndex = taskIndex;
+            document.getElementById('alarmText').textContent = `${t.text} (${formatTime(t.time)})`;
+            document.getElementById('alarmBox').classList.add('show');
+            playAlertSound();
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('سنع - حان وقت المهمة ⏰', {
+                    body: `${t.text} (${formatTime(t.time)})`
+                });
+            }
+        }
+
+        function closeAlarm() {
+            document.getElementById('alarmBox').classList.remove('show');
+            activeAlarmIndex = -1;
+        }
+
+        function completeAlarmTask() {
+            if (activeAlarmIndex >= 0 && tasks[activeAlarmIndex]) {
+                tasks[activeAlarmIndex].done = true;
+                cancelTaskAlarm(tasks[activeAlarmIndex].id);
+                render();
+            }
+            closeAlarm();
+        }
+
+        function checkReminders() {
+            const now = new Date();
+            const nowHM = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}_${nowHM}`;
+
+            let updated = false;
+            tasks.forEach((t, i) => {
+                if (!t.done && t.time === nowHM && t.notifiedKey !== todayKey) {
+                    t.notifiedKey = todayKey;
+                    updated = true;
+                    showAlarm(i);
+                }
+            });
+            if (updated) saveData();
+        }
+
+        updateNotifBtn();
+        render();
+        tasks.forEach(syncTaskAlarm);
+        checkReminders();
+        setInterval(checkReminders, 5000);
+
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            navigator.serviceWorker.register('./sw.js');
+        }
+    </script>
+</body>
+</html>
